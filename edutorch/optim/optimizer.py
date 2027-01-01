@@ -3,8 +3,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
+from edutorch.nn.module import Module
+
 if TYPE_CHECKING:
-    from edutorch.nn.module import Module
     from edutorch.nptypes import NPArray
 
 
@@ -53,7 +54,7 @@ class Optimizer:
         def _step(
             model: Module, gradients: dict[str, Any], context: dict[str, Any]
         ) -> None:
-            for param_name, param in model.parameters().items():
+            for param_name in model.parameters():
                 step_context = context[param_name]
                 if param_name not in gradients:
                     raise ValueError(
@@ -63,14 +64,14 @@ class Optimizer:
                     )
 
                 # On a branch, recurse on that branch
-                if isinstance(param, dict):
-                    submodel = getattr(model, param_name)
+                submodel = getattr(model, param_name)
+                if isinstance(submodel, Module):
                     subgradients: dict[str, NPArray] = gradients[param_name]
                     _step(submodel, subgradients, step_context)
 
                 # On a leaf, update the weight in that leaf
                 else:
-                    w, dw = getattr(model, param_name), gradients[param_name]  # type: ignore[unreachable]
+                    w, dw = submodel, gradients[param_name]
                     if w.shape != dw.shape:
                         raise ValueError(
                             f"Shapes of w and dw do not match: {w.shape} {dw.shape}"

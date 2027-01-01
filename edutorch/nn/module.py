@@ -9,7 +9,7 @@ if TYPE_CHECKING:
 class Module:
     def __init__(self) -> None:
         self.cache: tuple[Any, ...] = ()
-        self._params: dict[str, dict[str, Any]] = {}
+        self._params: dict[str, object] = {}
 
     def __call__(self, x: NPAnyArray) -> NPArray:
         return self.forward(x)
@@ -22,7 +22,7 @@ class Module:
             "Modules must implement local backward pass to return parameter gradients."
         )
 
-    def parameters(self) -> dict[str, dict[str, Any]]:
+    def parameters(self) -> dict[str, object]:
         """
         This function returns the parameters of the model that need gradients,
         in the order that they are returned in backward().
